@@ -1,0 +1,158 @@
+# Children's LMS — Walkthrough
+
+## What Was Built
+
+A gamified LMS frontend with **Vue 3** (`<script setup>`) + **Tailwind CSS v4** + **Vue Router 4**.
+
+## File Structure
+
+```
+src/
+├── router/
+│   └── index.js          ← Vue Router 4 config
+├── components/
+│   ├── MainMenu.vue       ← Route: /
+│   └── QuizPage.vue       ← Route: /quiz
+├── App.vue                ← RouterView shell
+├── main.js                ← Mounts app + router
+└── style.css              ← Global fonts, animations
+public/
+├── images/
+│   ├── forest-bg.png      ← 16:9 AI-generated background
+│   ├── boy.png / girl.png ← Explorer characters
+└── audio/                 ← Drop real .mp3 files here
+```
+
+## Vue Router Setup
+
+| File | Change |
+|---|---|
+| [router/index.js](file:///d:/vibeTesting/newLMS/src/router/index.js) | Routes: `/` → MainMenu, `/quiz` → QuizPage |
+| [main.js](file:///d:/vibeTesting/newLMS/src/main.js) | `createApp(App).use(router).mount('#app')` |
+| [App.vue](file:///d:/vibeTesting/newLMS/src/App.vue) | Thin `<RouterView>` shell with fade transition |
+| [MainMenu.vue](file:///d:/vibeTesting/newLMS/src/components/MainMenu.vue) | `useRouter().push('/quiz')` on QUIZ button |
+| [QuizPage.vue](file:///d:/vibeTesting/newLMS/src/components/QuizPage.vue) | `router.push('/')` in [goToMenu()](file:///d:/vibeTesting/newLMS/src/components/QuizPage.vue#153-157) |
+
+## Quiz Features
+
+- ✅ 5 questions about **Keanekaragaman Hayati**
+- ✅ **wooden sign-post UI** — question card + 2×2 answer grid
+- ✅ **Progress bar** + live score chip
+- ✅ **Feedback modals** — green "Hore! Benar!" / red "Yah, Coba Lagi!"
+- ✅ **Results screen** — trophy, 3-star rating, score, retry/menu actions
+- ✅ **Audio system** — BGM loop + SFX hooks (drop `.mp3` files in `public/audio/`)
+- ✅ **Mute toggle** (🔊) top-right, **← Menu** top-left
+- ✅ `onUnmounted` → BGM stops on route leave
+
+## Screenshots
+
+````carousel
+![Quiz Page at /quiz](C:/Users/Huzz/.gemini/antigravity/brain/c0f17ef8-7ee5-49c6-9c26-4b55b4306015/quiz_page_step_4_final_1772358449930.png)
+<!-- slide -->
+![Wrong Answer Feedback Modal](C:/Users/Huzz/.gemini/antigravity/brain/c0f17ef8-7ee5-49c6-9c26-4b55b4306015/quiz_feedback_modal_retry_1772358520968.png)
+<!-- slide -->
+![Desktop Main Menu](C:/Users/Huzz/.gemini/antigravity/brain/c0f17ef8-7ee5-49c6-9c26-4b55b4306015/desktop_view_1440x900_1772355040098.png)
+````
+
+## Adding Real Audio
+
+Drop your `.mp3` files into `public/audio/`:
+
+| File | Plays when |
+|---|---|
+| `bgm-forest.mp3` | Quiz page opens (loops, vol 0.25) |
+| `sfx-click.mp3` | Hovering an answer button |
+| `sfx-correct.mp3` | Correct answer selected |
+| `sfx-wrong.mp3` | Wrong answer selected |
+| `sfx-done.mp3` | All questions finished |
+
+## Running
+
+**Frontend (Vue):**
+```bash
+cd d:\vibeTesting\newLMS
+npm run dev   # → http://localhost:5173/
+```
+
+**Backend API (Express):**
+```bash
+cd d:\vibeTesting\newLMS\server
+copy .env.example .env          # Fill in your DB credentials
+node server.js                  # → http://localhost:3000/
+# or: npx nodemon server.js    # Auto-restart on save
+```
+
+---
+
+## Backend API (`server/`)
+
+### File Structure
+```
+server/
+├── server.js          ← Express app, CORS, middleware, error handlers
+├── db.js              ← pg connection pool (reads from .env)
+├── routes/
+│   └── quiz.js        ← GET /api/quiz, GET /api/quiz/:id
+├── schema.sql         ← CREATE TABLE + seed data (run once in psql)
+├── .env.example       ← Copy to .env, fill credentials
+└── package.json       ← npm start / npm run dev
+```
+
+### Database Setup
+```bash
+# 1. Create the database
+psql -U postgres -c "CREATE DATABASE lms_db;"
+
+# 2. Run the schema + seed data
+psql -U postgres -d lms_db -f d:\vibeTesting\newLMS\server\schema.sql
+```
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Server health check |
+| GET | `/api/quiz` | All questions with nested options |
+| GET | `/api/quiz/:id` | Single question by ID |
+
+### Response Format — `GET /api/quiz`
+```json
+[
+  {
+    "id": 1,
+    "text": "Hewan apakah yang merupakan contoh mamalia...",
+    "options": [
+      { "id": 1, "text": "Orangutan",  "isCorrect": true  },
+      { "id": 2, "text": "Penguin",    "isCorrect": false },
+      { "id": 3, "text": "Kanguru",    "isCorrect": false },
+      { "id": 4, "text": "Unta",       "isCorrect": false }
+    ]
+  }
+]
+```
+
+### SQL Query (json_agg strategy)
+One efficient round-trip — PostgreSQL aggregates options per question:
+```sql
+SELECT
+  q.id,
+  q.question_text AS text,
+  json_agg(
+    json_build_object(
+      'id',        o.id,
+      'text',      o.option_text,
+      'isCorrect', o.is_correct
+    )
+    ORDER BY o.id
+  ) AS options
+FROM  questions q
+JOIN  options   o ON o.question_id = q.id
+GROUP BY q.id
+ORDER BY q.id;
+```
+
+### Security Notes
+- All DB credentials are in `.env` (never committed)
+- CORS allows only `localhost:5173` + `ALLOWED_ORIGIN` from env
+- Error details hidden in production (`NODE_ENV=production`)
+- Input validated and parameterized queries prevent SQL injection

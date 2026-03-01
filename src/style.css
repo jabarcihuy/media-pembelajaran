@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Fredoka:wght@400;600;700&display=swap');
+
+/* ===== Custom Theme ===== */
+@theme {
+  --font-bubblegum: 'Bubblegum Sans', cursive;
+  --font-fredoka: 'Fredoka', sans-serif;
+}
+
+/* ===== Global Reset ===== */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Fredoka', sans-serif;
+  overflow: hidden;
+}
+
+/* ===== Wood Button Texture ===== */
+.wood-btn {
+  background: linear-gradient(180deg,
+      #d4923a 0%,
+      #b5751d 30%,
+      #a0621a 60%,
+      #8b4f13 100%);
+  border: 4px solid #5c3310;
+  border-bottom-width: 6px;
+  position: relative;
+  overflow: hidden;
+}
+
+.wood-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg,
+      transparent,
+      transparent 20px,
+      rgba(0, 0, 0, 0.04) 20px,
+      rgba(0, 0, 0, 0.04) 22px);
+  pointer-events: none;
+}
+
+.wood-btn::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 10%;
+  right: 10%;
+  height: 30%;
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.25) 0%,
+      rgba(255, 255, 255, 0) 100%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* ===== Game Title Text Effect ===== */
+.game-title {
+  font-family: 'Bubblegum Sans', cursive;
+  color: #fff;
+  text-shadow:
+    0 0 10px rgba(255, 200, 0, 0.6),
+    3px 3px 0 #5c3310,
+    -1px -1px 0 #5c3310,
+    1px -1px 0 #5c3310,
+    -1px 1px 0 #5c3310;
+  -webkit-text-stroke: 2px #5c3310;
+  paint-order: stroke fill;
+  letter-spacing: 4px;
+}
+
+/* ===== Floating Animation ===== */
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes float-delayed {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float-delayed 3.5s ease-in-out infinite;
+  animation-delay: 0.8s;
+}
+
+/* ===== Bounce-in for Buttons ===== */
+@keyframes bounce-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) translateY(40px);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.05) translateY(-5px);
+  }
+
+  70% {
+    transform: scale(0.95) translateY(2px);
+  }
+
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+.bounce-in {
+  animation: bounce-in 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* ===== Title Entrance ===== */
+@keyframes title-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-60px) scale(0.5);
+  }
+
+  60% {
+    transform: translateY(8px) scale(1.05);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.title-drop {
+  animation: title-drop 0.8s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* ===== Sparkle particles ===== */
+@keyframes sparkle {
+
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0) rotate(0deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(180deg);
+  }
+}
+
+.sparkle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: radial-gradient(circle, #ffe066, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.sparkle:nth-child(1) {
+  top: 15%;
+  left: 20%;
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+.sparkle:nth-child(2) {
+  top: 25%;
+  right: 25%;
+  animation: sparkle 2.5s ease-in-out infinite 0.3s;
+}
+
+.sparkle:nth-child(3) {
+  bottom: 30%;
+  left: 30%;
+  animation: sparkle 1.8s ease-in-out infinite 0.6s;
+}
+
+.sparkle:nth-child(4) {
+  top: 40%;
+  right: 15%;
+  animation: sparkle 2.2s ease-in-out infinite 0.9s;
+}
+
+.sparkle:nth-child(5) {
+  bottom: 20%;
+  right: 35%;
+  animation: sparkle 2.8s ease-in-out infinite 1.2s;
+}

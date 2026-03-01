@@ -1,0 +1,9 @@
+# Dependency directories
+node_modules/
+
+# Environment variables — NEVER commit real credentials!
+.env
+
+# Runtime / OS files
+*.log
+.DS_Store

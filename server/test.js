@@ -1,0 +1,1 @@
+require('http').createServer().listen(3005, () => console.log('ok'))
